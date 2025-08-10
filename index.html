@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Naša Dovolenka – plánovač</title>
+  <meta name="description" content="Moderný plánovač dovoleniek pre partiu priateľov: kalendár, hlasovanie, rozpočet, úlohy, fotky, príbehy, chat, mapa a počasie.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏝️</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { base: { 900: '#111827' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    .glass { background: rgba(17,24,39,.6); backdrop-filter: blur(10px) saturate(120%); }
+    .card { border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+    .btn { padding:.6rem 1rem; border-radius: .9rem; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.1); font-weight:700; }
+    .chip { display:inline-block; padding:.35rem .75rem; border-radius:999px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.1); font-size:.9rem; }
+    .h-iframe { height: 440px; }
+  </style>
+</head>
+<body class="min-h-screen text-white">
+  <!-- Background -->
+  <div id="bgImg" class="fixed inset-0 -z-10 bg-cover bg-center" style="background-image:url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=60')"></div>
+  <div class="fixed inset-0 -z-10 bg-black/50"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass card">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🏝️</span>
+        <h1 class="text-xl md:text-2xl font-extrabold">Naša Dovolenka – plánovač</h1>
+      </div>
+      <nav class="flex flex-wrap gap-2 text-sm">
+        <a href="#vyberac" class="chip">Kto vyberá</a>
+        <a href="#kalendar" class="chip">Kalendár</a>
+        <a href="#hlasovanie" class="chip">Hlasovanie</a>
+        <a href="#rozpocet" class="chip">Rozpočet</a>
+        <a href="#ulohy" class="chip">Úlohy</a>
+        <a href="#galeria" class="chip">Fotky &amp; Videá</a>
+        <a href="#pribehy" class="chip">Príbehy</a>
+        <a href="#chat" class="chip">Chat</a>
+        <a href="#mapa" class="chip">Mapa &amp; Počasie</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-4 md:p-6">
+    <!-- Intro & countdown -->
+    <section class="glass card p-6 mb-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold">Ahojte, partia! 👋</h2>
+          <p class="opacity-90">Tu plánujeme každoročné dovolenky. Vpravo dole je ⚙️ <b>Nastavenia</b> – tam zmeníš pozadie, mená, dátum odchodu a vložíš embedy.</p>
+        </div>
+        <div class="text-right">
+          <div class="text-sm opacity-75">Odchod o</div>
+          <div id="countdown" class="text-2xl md:text-3xl font-extrabold">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kto vyberá -->
+    <section id="vyberac" class="glass card p-6 mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-bold">👑 Kto vyberá dovolenku tento rok</h3>
+        <div class="text-sm opacity-80">Rok: <span id="yearNow"></span></div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <div class="opacity-80 text-sm mb-1">Poradie rotácie</div>
+          <ol id="membersList" class="list-decimal list-inside space-y-1"></ol>
+        </div>
+        <div class="glass card p-4">
+          <div class="text-sm opacity-80">Tento rok vyberá</div>
+          <div id="chooser" class="text-2xl font-extrabold mt-1">—</div>
+          <div class="mt-4 text-sm opacity-80">Začiatok rotácie: <span id="rotationStart"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kalendár -->
+    <section id="kalendar" class="glass card p-6 mb-6">
+      <h3 class="text-xl font-bold mb-4">📅 Kalendár termínov</h3>
+      <div id="calendarEmbed" class="rounded-2xl overflow-hidden border border-white/10 h-iframe grid place-items-center opacity-80">
+        V nastaveniach vlož odkaz na Google Calendar „Embed“.
+      </div>
+    </section>
+
+    <!-- Hlasovanie -->
+    <section id="hlasovanie" class="glass card p-6 mb-6">
+      <h3 class="text-xl font-bold mb-4">🗳️ Hlasovanie o destinácii</h3>
+      <div id="pollEmbed" class="rounded-2xl overflow-hidden border border-white/10 h-iframe grid place-items-center opacity-80">
+        V nastaveniach vlož odkaz na Google Forms / Tally.
+      </div>
+    </section>
+
+    <!-- Rozpočet -->
+    <section id="rozpocet" class="glass card p-6 mb-6">
+      <h3 class="text-xl font-bold">💰 Rozpočet &amp; vyrovnanie</h3>
+      <p class="opacity-80 mb-4">Jednoduchá kalkulačka: pridaj výdavky a dolu dostaneš vyrovnanie „kto komu koľko“. Alebo vlož Google Sheets.</p>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="md:col-span-2 glass card p-4">
+          <form id="expenseForm" class="grid md:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="text-sm">Platí</label>
+              <select id="payer" class="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20"></select>
+            </div>
+            <div>
+              <label class="text-sm">Suma (€)</label>
+              <input id="amount" type="number" step="0.01" class="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20" placeholder="0">
+            </div>
+            <div>
+              <label class="text-sm">Popis</label>
+              <input id="desc" class="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20" placeholder="napr. ubytko">
+            </div>
+            <div class="md:col-span-3">
+              <label class="text-sm">Koho sa týka</label>
+              <div id="shareAmong" class="flex flex-wrap gap-2 mt-2"></div>
+            </div>
+            <div class="md:col-span-3">
+              <button class="btn" type="submit">Pridať výdavok</button>
+              <button class="btn ml-2" id="clearExpenses" type="button">Vymazať všetko</button>
+            </div>
+          </form>
+          <div id="expensesTable" class="mt-4 overflow-x-auto"></div>
+        </div>
+        <div class="glass card p-4">
+          <h4 class="font-semibold mb-2">Vyrovnanie</h4>
+          <div id="settlements" class="space-y-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Úlohy -->
+    <section id="ulohy" class="glass card p-6 mb-6">
+      <h3 class="text-xl font-bold">📝 Úlohy</h3>
+      <div class="grid md:grid-cols-3 gap-4 mt-4">
+        <div>
+          <h4 class="font-semibold mb-2">To Do</h4>
+          <div id="todo" class="space-y-2 min-h-[120px]"></div>
+          <button class="btn mt-2" onclick="addTask()">+ Pridať úlohu</button>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">In Progress</h4>
+          <div id="doing" class="space-y-2 min-h-[120px]"></div>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">Done</h4>
+          <div id="done" class="space-y-2 min-h-[120px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fotky & Videá -->
+    <section id="galeria" class="glass card p-6 mb-6">
+      <h3 class="text-xl font-bold">📸 Fotky &amp; Videá</h3>
+      <div id="albums" class="grid md:grid-cols-2 gap-4 mt-4">
+        <div class="p-4 border border-white/10 rounded-2xl text-center opacity-80">V nastaveniach pridaj albumy (rok + embed/url).</div>
+      </div>
+    </section>
+
+    <!-- Príbehy -->
+    <section id="pribehy" class="glass card p-6 mb-6">
+      <h3 class="text-xl font-bold">📖 Príbehy z dovoleniek</h3>
+      <div id="storiesEmbed" class="rounded-2xl overflow-hidden border border-white/10 h-iframe grid place-items-center opacity-80">
+        V nastaveniach vlož Google Doc (embed) alebo použi lokálne poznámky.
+      </div>
+      <div class="mt-4">
+        <div class="opacity-80 text-sm mb-1">Rýchle lokálne poznámky (uložené len v tvojom prehliadači)</div>
+        <textarea id="localStories" class="w-full min-h-[120px] px-3 py-2 rounded-lg bg-white/10 border border-white/20" placeholder="tu si môžeš písať poznámky…"></textarea>
+        <button class="btn mt-2" id="saveLocalStories">Uložiť poznámky</button>
+      </div>
+    </section>
+
+    <!-- Chat -->
+    <section id="chat" class="glass card p-6 mb-6">
+      <h3 class="text-xl font-bold">💬 Chat</h3>
+      <div id="chatEmbed" class="rounded-2xl overflow-hidden border border-white/10 h-iframe grid place-items-center opacity-80">
+        V nastaveniach vlož Chatango / Tawk.to embed.
+      </div>
+    </section>
+
+    <!-- Map & Weather -->
+    <section id="mapa" class="glass card p-6 mb-12">
+      <h3 class="text-xl font-bold">🗺️ Mapa &amp; ☀️ Počasie</h3>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div id="mapEmbed" class="rounded-2xl overflow-hidden border border-white/10 h-iframe grid place-items-center opacity-80">
+          V nastaveniach vlož Google Maps embed.
+        </div>
+        <div id="weatherEmbed" class="rounded-2xl overflow-hidden border border-white/10 h-iframe grid place-items-center opacity-80">
+          V nastaveniach vlož forecast7/OpenWeather widget.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings -->
+  <button id="openSettings" class="fixed bottom-4 right-4 px-4 py-3 rounded-full glass border border-white/20 shadow-xl">⚙️ Nastavenia</button>
+  <div id="settingsPanel" class="fixed inset-0 hidden items-end md:items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/60" onclick="toggleSettings(false)"></div>
+    <div class="relative glass card w-full max-w-3xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-bold">Nastavenia stránky</h3>
+        <button onclick="toggleSettings(false)" class="btn">Zavrieť</button>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4 max-h-[70vh] overflow-auto pr-2">
+        <div>
+          <label class="text-sm font-semibold">Pozadie – URL</label>
+          <input id="bgUrl" class="w-full mt-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20" placeholder="https://…">
+          <div class="text-xs opacity-80 mt-1">Alebo vlož súbor nižšie (len lokálne):</div>
+          <input id="bgFile" type="file" accept="image/*" class="w-full mt-2">
+        </div>
+        <div>
+          <label class="text-sm font-semibold">Dátum odchodu</label>
+          <input id="departDate" type="date" class="w-full mt-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20">
+        </div>
+        <div>
+          <label class="text-sm font-semibold">Mená partie (poradie rotácie, čiarkou)</label>
+          <input id="membersInput" class="w-full mt-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20" placeholder="Ala, Boris, Ceca, …">
+          <div class="text-xs opacity-80 mt-1">Začiatočný rok rotácie</div>
+          <input id="startYear" type="number" class="w-full mt-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20" placeholder="2025">
+        </div>
+        <div>
+          <label class="text-sm font-semibold">Kalendár (iframe URL)</label>
+          <input id="calendarUrl" class="w-full mt-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20" placeholder="https://calendar.google.com/calendar/embed?...">
+        </div>
+        <div>
+          <label class="text-sm font-semibold">Hlasovanie (Forms/Tally iframe URL)</label>
+          <input id="pollUrl" class="w-full mt-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20" placeholder="https://docs.google.com/forms/d/e/.../viewform?embedded=true">
+        </div>
+        <div>
+          <label class="text-sm font-semibold">Rozpočet (Google Sheets iframe URL – voliteľné)</label>
+          <input id="sheetUrl" class="w-full mt-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20" placeholder="https://docs.google.com/spreadsheets/d/.../edit?usp=sharing">
+          <div class="text-xs opacity-80 mt-1">Ak necháš prázdne, použije sa lokálna kalkulačka.</div>
+        </div>
+        <div>
+          <label class="text-sm font-semibold">Chat (embed kód alebo URL)</label>
+          <textarea id="chatCode" class="w-full mt-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20 min-h-[74px]" placeholder="<iframe…> alebo &lt;script…&gt;"></textarea>
+        </div>
+        <div>
+          <label class="text-sm font-semibold">Mapa (Google Maps iframe URL)</label>
+          <input id="mapUrl" class="w-full mt-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20" placeholder="https://www.google.com/maps/embed?...">
+          <label class="text-sm font-semibold mt-3 block">Počasie (forecast7/OpenWeather iframe URL)</label>
+          <input id="weatherUrl" class="w-full mt-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20" placeholder="https://forecast7.com/...">
+        </div>
+        <div class="md:col-span-2">
+          <label class="text-sm font-semibold">Príbehy (Google Doc iframe URL – voliteľné)</label>
+          <input id="storiesUrl" class="w-full mt-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20" placeholder="https://docs.google.com/document/d/.../pub?embedded=true">
+        </div>
+        <div class="md:col-span-2">
+          <label class="text-sm font-semibold">Ročné albumy</label>
+          <div id="albumsList" class="space-y-2 mt-2"></div>
+          <button class="btn mt-2" type="button" onclick="addAlbum()">+ Pridať album</button>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center justify-between">
+        <button class="btn" onclick="resetSettings()">Vymazať nastavenia</button>
+        <button class="btn" onclick="saveSettings()">Uložiť</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
